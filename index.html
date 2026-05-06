@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>E-Commerce Support Bot</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg: #f8fafc;
+            --chat-bg: #ffffff;
+            --user-msg: #2563eb;
+            --bot-msg: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .chat-container {
+            width: 400px;
+            height: 600px;
+            background: var(--chat-bg);
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .header {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+            position: relative;
+        }
+
+        .lang-indicator {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 0.75rem;
+            background: rgba(255,255,255,0.2);
+            padding: 4px 8px;
+            border-radius: 12px;
+        }
+
+        .messages {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .message {
+            max-width: 80%;
+            padding: 12px 16px;
+            border-radius: 18px;
+            font-size: 0.95rem;
+            line-height: 1.4;
+        }
+
+        .user-message {
+            background: var(--user-msg);
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 4px;
+        }
+
+        .bot-message {
+            background: var(--bot-msg);
+            color: #1e293b;
+            align-self: flex-start;
+            border-bottom-left-radius: 4px;
+        }
+
+        .recommendation-card {
+            background: #f1f5f9;
+            border-left: 4px solid var(--primary);
+            padding: 10px;
+            margin-top: 8px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+
+        .rec-title {
+            font-weight: bold;
+            color: var(--primary);
+            margin-bottom: 5px;
+            display: block;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-top: 10px;
+            transition: transform 0.2s;
+        }
+
+        .product-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .product-img {
+            width: 100%;
+            height: 140px;
+            object-fit: cover;
+        }
+
+        .product-info {
+            padding: 12px;
+        }
+
+        .product-name {
+            font-weight: bold;
+            font-size: 0.95rem;
+            margin-bottom: 4px;
+        }
+
+        .product-price {
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        .input-area {
+            padding: 20px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            gap: 10px;
+        }
+
+        input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 25px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: opacity 0.3s;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .history-btn {
+            background: #64748b;
+            margin-left: 8px;
+        }
+
+        .faq-hint {
+            background: #f0f9ff;
+            border-left: 3px solid var(--primary);
+            padding: 8px 12px;
+            margin: 10px 20px;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            color: #0369a1;
+        }
+    </style>
+</head>
+<body>
+
+<!-- Login Screen -->
+<div id="login-screen" class="chat-container" style="justify-content: center; padding: 40px;">
+    <div class="header" style="border-radius: 20px 20px 0 0;">Welcome Back</div>
+    <div style="padding: 30px; text-align: center;">
+        <h3 style="margin-top: 0;">Enter your details to start</h3>
+        <input type="text" id="userName" placeholder="Your Name" style="width: 100%; margin-bottom: 15px; box-sizing: border-box;">
+        <input type="email" id="userEmail" placeholder="Email Address" style="width: 100%; margin-bottom: 20px; box-sizing: border-box;">
+        <button onclick="handleLogin()" style="width: 100%;">Start Chatting</button>
+    </div>
+</div>
+
+<!-- Chat Interface (Hidden by default) -->
+<div id="chat-interface" class="chat-container" style="display: none;">
+    <div class="header">
+        Support Assistant
+        <span id="langIndicator" class="lang-indicator">🌐 English</span>
+    </div>
+    <div class="faq-hint">
+        💡 Try asking: "shipping options", "return policy", or type "show chat history"
+    </div>
+    <div class="messages" id="messages"></div>
+    <div class="input-area">
+        <input type="text" id="userInput" placeholder="Type a message..." onkeypress="handleKeyPress(event)">
+        <button onclick="sendMessage()">Send</button>
+        <button onclick="showChatHistory()" class="history-btn">History</button>
+    </div>
+</div>
+
+<script>
+    let currentUser = null;
+
+    async function handleLogin() {
+        const name = document.getElementById('userName').value;
+        const email = document.getElementById('userEmail').value;
+        
+        if (!name || !email) return alert("Please fill in all fields");
+
+        try {
+            const response = await fetch('http://127.0.0.1:5000/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, email }),
+                credentials: 'include'  // Include cookies for session
+            });
+            const data = await response.json();
+            
+            if (data.success) {
+                currentUser = data.name;
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('chat-interface').style.display = 'flex';
+                addMessage(`Hello, ${currentUser}! Type **help** to see what I can do.`, 'bot');
+            }
+        } catch (error) {
+            console.error('Login error:', error);
+        }
+    }
+
+    function addMessage(text, sender) {
+        const messagesDiv = document.getElementById('messages');
+        const className = sender === 'user' ? 'user-message' : 'bot-message';
+        
+        // If the text already contains HTML (like product cards), don't double-format
+        let formattedText = text;
+        if (sender === 'user' || !text.includes('<div')) {
+            formattedText = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+        }
+        
+        messagesDiv.innerHTML += `<div class="message ${className}">${formattedText}</div>`;
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    }
+
+    async function sendMessage() {
+        const input = document.getElementById('userInput');
+        const text = input.value.trim();
+
+        if (!text) return;
+
+        // Add User Message
+        addMessage(text, 'user');
+        input.value = '';
+
+        // Send to Backend
+        try {
+            const response = await fetch('http://127.0.0.1:5000/chat', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: text }),
+                credentials: 'include'  // Include cookies for session
+            });
+            const data = await response.json();
+            
+            // Add Bot Message
+            let botHtml = `${data.text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>')}`;
+            
+            // Add Recommendations if they exist
+            if (data.recommendations && data.recommendations.length > 0) {
+                botHtml += `<div class="recommendation-section"><span class="rec-title">✨ You might also like:</span>`;
+                data.recommendations.forEach(rec => {
+                    botHtml += `<div class="recommendation-card">
+                        <div style="display:flex; gap:10px; align-items:center;">
+                            <img src="${rec.image}" style="width:50px; height:50px; border-radius:8px; object-fit:cover;">
+                            <div>
+                                <strong>${rec.name}</strong><br>
+                                <span style="color:#2563eb; font-weight:bold;">$${rec.price}</span>
+                            </div>
+                        </div>
+                    </div>`;
+                });
+                botHtml += `</div>`;
+            }
+
+            // Add Visual Product Cards if they exist
+            if (data.products && data.products.length > 0) {
+                data.products.forEach(prod => {
+                    botHtml += `<div class="product-card">
+                        <img src="${prod.image}" class="product-img">
+                        <div class="product-info">
+                            <div class="product-name">${prod.name}</div>
+                            <div class="product-price">$${prod.price}</div>
+                        </div>
+                    </div>`;
+                });
+            }
+            
+            addMessage(botHtml, 'bot');
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+
+    async function showChatHistory() {
+        // Directly ask the bot to show history
+        const input = document.getElementById('userInput');
+        input.value = 'show my chat history';
+        await sendMessage();
+    }
+
+    function handleKeyPress(e) {
+        if (e.key === 'Enter') sendMessage();
+    }
+</script>
+
+</body>
+</html>
